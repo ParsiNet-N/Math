@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ریاضی نهم پرو مکس | نیکان نورمحمدزاده</title>
+    
+    <!-- دریافت فونت فارسی وزیر متن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+    <!-- اسکریپت Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- تنظیمات سفارشی Tailwind برای انیمیشن‌ها و فونت -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', "Liberation Mono", "Courier New", 'monospace'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- کامپایلر Babel برای تبدیل کدهای React در مرورگر -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- ایمپورت مپ برای فراخوانی ماژول‌ها از CDN -->
+    <script type="importmap">
+    {
+        "imports": {
+            "react": "https://esm.sh/react@18.2.0",
+            "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+            "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+        }
+    }
+    </script>
+
+    <style>
+        /* استایل اسکرول بار */
+        body {
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4338ca;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- کد اصلی برنامه -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+          BookOpen, CheckCircle, XCircle, ChevronLeft, Menu, Award, 
+          Calculator, Lightbulb, HelpCircle, GraduationCap, ArrowRight, 
+          Home, Layout, Sigma, PieChart, Box, Layers, Divide, 
+          FunctionSquare, Sparkles, Brain, Edit3, Eye, EyeOff, AlertTriangle, Key, Triangle,
+          Library, Search, Star, Clock, Zap, Crown, Shield, Lock
+        } from 'lucide-react';
+
+        // --- آیکون‌های اختصاصی ---
+        const CasinoIcon = (props) => <span className="text-2xl align-middle" {...props}>🎲</span>;
+
+        // --- کامپوننت‌های رابط کاربری ---
+
+        const NeonHeader = ({ title, subtitle, Icon }) => (
+          <div className="relative mb-8 mt-10 p-6 rounded-3xl bg-[#0f172a] border border-indigo-900/50 overflow-hidden shadow-[0_0_20px_rgba(99,102,241,0.2)] group hover:shadow-[0_0_30px_rgba(99,102,241,0.5)] transition-all">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-600/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+            <div className="relative z-10 flex items-center gap-4">
+              <div className="bg-gradient-to-br from-indigo-600 to-purple-700 p-3 rounded-2xl text-white shadow-lg transform group-hover:rotate-12 transition-transform duration-300">
+                {Icon ? <Icon size={32} /> : <BookOpen size={32} />}
+              </div>
+              <div>
+                <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight">{title}</h3>
+                {subtitle && <p className="text-indigo-400 font-bold text-sm mt-1">{subtitle}</p>}
+              </div>
+            </div>
+          </div>
+        );
+
+        const CoolBox = ({ title, children, emoji = "😎" }) => (
+          <div className="bg-[#1e293b]/80 backdrop-blur-sm border-l-4 border-cyan-500 p-6 rounded-r-2xl my-8 shadow-lg hover:translate-x-2 transition-transform">
+            <h4 className="text-cyan-400 font-extrabold mb-4 flex items-center gap-3 text-xl">
+              <span className="text-2xl filter drop-shadow-lg">{emoji}</span>
+              {title}
+            </h4>
+            <div className="text-slate-300 text-lg leading-9 text-justify font-medium">
+              {children}
+            </div>
+          </div>
+        );
+
+        const ProTip = ({ title, children, type = "normal" }) => {
+          const themes = {
+            normal: "from-slate-800 to-slate-900 border-amber-500/30 text-amber-400",
+            danger: "from-red-950/50 to-slate-900 border-red-500/50 text-red-400",
+            hacker: "from-emerald-950/50 to-slate-900 border-emerald-500/50 text-emerald-400"
+          };
+          
+          return (
+            <div className={`bg-gradient-to-br ${themes[type]} border p-6 rounded-3xl my-8 shadow-xl relative overflow-hidden`}>
+              <div className="relative z-10">
+                <div className="flex items-center gap-3 mb-3 font-black text-xl">
+                  <Zap className={`w-6 h-6 ${type === 'danger' ? 'animate-pulse' : ''}`} />
+                  <span>{title}</span>
+                </div>
+                <div className="text-slate-300 text-base leading-8 text-justify border-t border-white/5 pt-4">
+                  {children}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const CheatSheet = ({ title, formula }) => (
+          <div className="my-10 mx-auto max-w-xl cursor-pointer group">
+            {title && <div className="text-center text-indigo-400 text-xs font-black mb-2 uppercase tracking-[0.2em]">{title}</div>}
+            <div className="bg-[#020617] p-6 rounded-2xl text-center border-b-4 border-indigo-600 hover:border-indigo-400 transition-all relative overflow-hidden shadow-2xl">
+              <div className="absolute inset-0 bg-indigo-600/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div className="font-mono text-3xl font-bold tracking-wide text-yellow-400 relative z-10 dir-ltr" dir="ltr">{formula}</div>
+            </div>
+          </div>
+        );
+
+        const InteractiveCard = ({ question, answer }) => {
+          const [show, setShow] = useState(false);
+
+          return (
+            <div className="my-10">
+              <div className="bg-[#1e293b] rounded-3xl overflow-hidden border border-slate-700 shadow-xl hover:border-indigo-500/50 transition-colors">
+                <div className="bg-[#0f172a]/50 p-6 border-b border-slate-700">
+                  <div className="flex items-center gap-2 mb-2 text-cyan-400 font-bold text-sm uppercase tracking-wider">
+                    <HelpCircle size={16} />
+                    <span>چالش ذهنی (مثال کتاب)</span>
+                  </div>
+                  <p className="font-bold text-white text-lg leading-9">{question}</p>
+                </div>
+                
+                <div className="p-6 bg-[#1e293b]">
+                  <button 
+                    onClick={() => setShow(!show)}
+                    className={`w-full py-3 rounded-xl font-black text-base transition-all shadow-lg flex items-center justify-center gap-2 ${show ? 'bg-slate-700 text-slate-400' : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:scale-[1.01] hover:shadow-indigo-500/20'}`}
+                  >
+                    {show ? <><EyeOff size={18}/> مخفی‌سازی</> : <><Eye size={18}/> نمایش تحلیل نیکان</>}
+                  </button>
+
+                  {show && (
+                    <div className="mt-6 p-5 bg-emerald-950/30 rounded-2xl border border-emerald-500/20 animate-fade-in">
+                      <div className="text-emerald-200 text-lg leading-9 text-justify">
+                        <span className="font-black text-emerald-400 block mb-2 text-xl border-b border-emerald-500/20 pb-2">💡 پاسخ تشریحی:</span>
+                        {answer}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        // --- داده‌های آموزشی ---
+
+        const courseData = {
+          chapters: [
+            {
+              id: 1,
+              title: "فصل ۱: مجموعه‌ها (امپراتوری!)",
+              icon: Layout,
+              color: "from-indigo-600 to-purple-800",
+              content: (
+                <div className="space-y-12 pb-24">
+                  <div className="bg-gradient-to-r from-slate-800 to-[#0f172a] p-8 rounded-3xl border border-slate-700 shadow-2xl text-slate-300 leading-8 text-lg relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/20 blur-3xl rounded-full"></div>
+                    <h4 className="font-black text-3xl text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 mb-4">👋 سلااام رفیق!</h4>
+                    <p>اینجا فصل اول کتابه ولی به سبک <strong>نیکان</strong>. قراره یاد بگیریم چطوری یه مشت عدد رو بریزیم تو کیسه و اسمشو بذاریم «مجموعه». تو کتاب درسی (صفحه ۲) اومده که مجموعه یعنی دسته‌ای از اشیای <strong>مشخص</strong> و <strong>متمایز</strong>. بریم ببینیم یعنی چی!</p>
+                  </div>
+
+                  <NeonHeader title="۱. معرفی مجموعه" subtitle="صفحه ۲ تا ۵ کتاب" Icon={Box} />
+                  
+                  <CoolBox title="تعریف خودمونی" emoji="📦">
+                    ببین، مجموعه یعنی یه تیم که اعضاش:
+                    <br/>
+                    ۱. <strong>کاملاً مشخص باشن:</strong> یعنی بدونیم دقیقاً کی تو تیمه، کی نیست.
+                    <br/>
+                    ۲. <strong>تکراری نباشن:</strong> یعنی علی رو دو بار نمینویسیم تو لیست. (متمایز)
+                  </CoolBox>
+
+                  <InteractiveCard 
+                    question="سوال کتاب: آیا عبارت «چهار شاعر ایرانی» یک مجموعه است؟"
+                    answer="نه داداش! چرا؟ چون «کدوم چهار تا؟». من میگم حافظ و سعدی، تو میگی فردوسی و خیام. چون دقیق مشخص نیست کیا هستن، پس مجموعه نیست. اما اگه بگم «شاعران قرن هشتم که اسمشون تو کتاب ادبیات اومده»، این دیگه مشخصه و میشه مجموعه."
+                  />
+
+                  <ProTip title="قانون‌های طلایی (سوتی ندی!)" type="hacker">
+                    دو تا قانون رو اگه یادت بره، نمره‌ت پریده:
+                    <br/>
+                    1️⃣ <strong>ترتیب کشکه!</strong> <span dir="ltr">{`{1, 2}`}</span> با <span dir="ltr">{`{2, 1}`}</span> هیچ فرقی نداره.
+                    <br/>
+                    2️⃣ <strong>تکرار ممنوع!</strong> اگه نوشتی <span dir="ltr">{`{5, 5, 1}`}</span>، در اصل فقط <span dir="ltr">{`{5, 1}`}</span> داری. تکراری‌ها رو شوت کن بیرون!
+                  </ProTip>
+
+                  <NeonHeader title="۲. زیرمجموعه و رفقا" subtitle="صفحه ۶ تا ۹ کتاب" Icon={Layers} />
+                  
+                  <CoolBox title="زیرمجموعه (A ⊆ B)" emoji="⊂">
+                    اگه تمام بچه‌های مجموعه A، توی مجموعه B هم باشن، میگیم A زیرمجموعه B هست.
+                    <br/>
+                    مثال: اگه A تیم ملی باشه و B کل فوتبالیست‌های ایران، معلومه که A زیرمجموعه B میشه.
+                  </CoolBox>
+                  
+                  <CheatSheet title="فرمول تعداد زیرمجموعه‌ها" formula="2ⁿ" />
+                  <p className="text-center text-slate-500 font-bold -mt-6 mb-8 text-sm">(n = تعداد اعضا)</p>
+
+                  <ProTip title="نکات فوق سری (مخصوص ۲۰ گرفتن)" type="danger">
+                    حواست باشه که این دو تا همیشه هستن:
+                    <br/>
+                    * <strong>تهی (∅)</strong> زیرمجموعه همه است! حتی خودش.
+                    <br/>
+                    * هر مجموعه زیرمجموعه خودشم هست. (<span dir="ltr">A ⊆ A</span>)
+                  </ProTip>
+
+                  <NeonHeader title="۳. عملیات جنگی!" subtitle="صفحه ۱۰ تا ۱۴ کتاب" Icon={PieChart} />
+                  
+                  <div className="grid gap-6">
+                    <div className="bg-[#0f172a] p-6 rounded-3xl border border-green-500/30 hover:border-green-500 transition-all group relative overflow-hidden">
+                      <div className="absolute -right-4 -top-4 bg-green-500/10 w-20 h-20 rounded-full blur-xl"></div>
+                      <div className="font-black text-green-400 text-2xl mb-2 flex items-center gap-2"><span className="text-3xl">∩</span> اشتراک</div>
+                      <div className="text-slate-400 leading-7">اونایی که تو <strong>هر دو</strong> تیم هستن (مشترک‌ها).</div>
+                    </div>
+                    <div className="bg-[#0f172a] p-6 rounded-3xl border border-blue-500/30 hover:border-blue-500 transition-all group relative overflow-hidden">
+                      <div className="absolute -right-4 -top-4 bg-blue-500/10 w-20 h-20 rounded-full blur-xl"></div>
+                      <div className="font-black text-blue-400 text-2xl mb-2 flex items-center gap-2"><span className="text-3xl">∪</span> اجتماع</div>
+                      <div className="text-slate-400 leading-7">همه رو بریز رو هم! (تکراری‌ها رو فقط یه بار بنویس).</div>
+                    </div>
+                    <div className="bg-[#0f172a] p-6 rounded-3xl border border-red-500/30 hover:border-red-500 transition-all group relative overflow-hidden">
+                      <div className="absolute -right-4 -top-4 bg-red-500/10 w-20 h-20 rounded-full blur-xl"></div>
+                      <div className="font-black text-red-400 text-2xl mb-2 flex items-center gap-2"><span className="text-3xl">-</span> تفاضل</div>
+                      <div className="text-slate-400 leading-7">وقتی میگیم <span dir="ltr">A - B</span> یعنی از A، اونایی که تو B هستن رو بنداز بیرون.</div>
+                    </div>
+                  </div>
+
+                  <NeonHeader title="۴. شانس و احتمال" subtitle="صفحه ۱۵ تا ۱۷ کتاب" Icon={CasinoIcon} />
+                  <p className="text-slate-300 text-lg font-medium leading-8 mb-4">
+                    احتمال یعنی چقدر شانس داریم یه اتفاقی بیفته. فرمول کتاب اینه:
+                  </p>
+                  <CheatSheet title="فرمول شانس" formula="n(A) / n(S)" />
+                  <p className="text-center text-slate-500 text-sm -mt-8 mb-8">تعداد حالات مطلوب تقسیم بر کل حالات</p>
+                  
+                  <InteractiveCard 
+                    question="یه تاس میندازیم. احتمال اینکه عدد زوج بیاد چقدره؟"
+                    answer="اول کل حالت‌ها (S) رو بشمار: ۱ تا ۶ (۶ تا). حالا حالت‌های خوب (A) یعنی زوج‌ها رو بشمار: {2, 4, 6} که میشه ۳ تا. پس احتمال میشه 3/6. اگه ساده‌ش کنی میشه 1/2 (یعنی ۵۰-۵۰)."
+                  />
+                </div>
+              )
+            },
+            { id: 2, title: "فصل ۲: عددهای حقیقی (رادیکال‌بازی)", icon: Sigma, color: "from-teal-600 to-emerald-800", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۲ در حال بارگذاری...</div> },
+            { id: 3, title: "فصل ۳: هندسه و استدلال", icon: FunctionSquare, color: "from-orange-600 to-red-700", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۳ در حال بارگذاری...</div> },
+            { id: 4, title: "فصل ۴: توان و ریشه", icon: Calculator, color: "from-pink-600 to-rose-700", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۴ در حال بارگذاری...</div> },
+            { id: 5, title: "فصل ۵: اتحادهای جبری", icon: Divide, color: "from-cyan-600 to-blue-700", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۵ در حال بارگذاری...</div> },
+            { id: 6, title: "فصل ۶: خط و معادله", icon: Layers, color: "from-violet-600 to-purple-800", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۶ در حال بارگذاری...</div> },
+            { id: 7, title: "فصل ۷: عبارت‌های گویا", icon: PieChart, color: "from-lime-600 to-green-800", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۷ در حال بارگذاری...</div> },
+            { id: 8, title: "فصل ۸: حجم و مساحت", icon: Box, color: "from-fuchsia-600 to-pink-800", content: <div className="text-center text-slate-500 py-20 font-bold text-xl">محتوای فصل ۸ در حال بارگذاری...</div> }
+          ],
+          // تولید ۱۰۰ آزمون
+          exams: Array.from({ length: 100 }, (_, i) => ({
+            id: i + 1,
+            title: `آزمون ${i + 1}: ${i === 0 ? 'مجموعه‌ها (دست‌گرمی)' : `چالش فصل ${(i % 8) + 1}`}`,
+            chapterId: (i % 8) + 1,
+            time: 600 + (i * 30), // زمان متغیر
+            difficulty: i % 3 === 0 ? "سخت 🔥" : i % 2 === 0 ? "متوسط 😐" : "آسون 😊",
+            questions: i === 0 ? [
+              { id: 1, text: "کدوم گزینه مجموعه تهی هست؟", opts: ["{0}", "اعداد طبیعی بین 2 و 3", "مجموعه {∅}", "اعداد زوج"], ans: 1 },
+              { id: 2, text: "تعداد زیرمجموعه‌های {a,b,c} چندتاست؟", opts: ["6", "8", "9", "3"], ans: 1 },
+              { id: 3, text: "اجتماع A={1,2} و B={2,3} چند عضو داره؟", opts: ["4", "3", "2", "5"], ans: 1 }, // {1,2,3}
+              { id: 4, text: "احتمال اومدن عدد 5 در پرتاب تاس؟", opts: ["1/2", "1/6", "5/6", "1"], ans: 1 },
+              { id: 5, text: "نماد زیرمجموعه کدومه؟", opts: ["∈", "⊆", "∩", "∪"], ans: 1 },
+              { id: 6, text: "عدد پی (π) چه نوع عددیه؟", opts: ["گویا", "گنگ", "طبیعی", "حسابی"], ans: 1 },
+              { id: 7, text: "اگه A ⊆ B باشه، اشتراکشون چی میشه؟", opts: ["A", "B", "تهی", "مجموعه مرجع"], ans: 0 },
+              { id: 8, text: "قدر مطلق -5 چند میشه؟", opts: ["-5", "5", "0", "5-"], ans: 1 },
+              { id: 9, text: "تعداد اعضای {1,1,2,2} چنده؟", opts: ["4", "2", "بی‌نهایت", "1"], ans: 1 },
+              { id: 10, text: "کدوم گزینه درسته؟", opts: ["تهی زیرمجموعه همه است", "0 همون تهیه", "مجموعه ترتیب داره", "هیچکدام"], ans: 0 },
+            ] : []
+          }))
+        };
+
+        // --- کامپوننت اصلی ---
+
+        function NikanMathWebsiteFixed() {
+          const [view, setView] = useState('home'); 
+          const [activeChapter, setActiveChapter] = useState(courseData.chapters[0]);
+          const [activeExam, setActiveExam] = useState(null);
+          const [examTimer, setExamTimer] = useState(0);
+          const [userAnswers, setUserAnswers] = useState({});
+          const [score, setScore] = useState(0);
+          const [sidebarOpen, setSidebarOpen] = useState(false);
+          const timerRef = useRef(null);
+
+          // --- لاجیک تایمر (ضد تقلب) ---
+          useEffect(() => {
+            if (view === 'examRun' && examTimer > 0) {
+              timerRef.current = setInterval(() => {
+                setExamTimer(prev => {
+                  if (prev <= 1) {
+                    clearInterval(timerRef.current);
+                    finishExam();
+                    return 0;
+                  }
+                  return prev - 1;
+                });
+              }, 1000);
+            }
+            return () => clearInterval(timerRef.current);
+          }, [view, examTimer]);
+
+          const startExam = (exam) => {
+            if (exam.questions.length === 0) {
+              alert("🚧 این آزمون هنوز توسط نیکان طراحی نشده! آزمون ۱ رو بزن فعلا.");
+              return;
+            }
+            setActiveExam(exam);
+            setExamTimer(exam.time);
+            setUserAnswers({});
+            setView('examRun');
+            window.scrollTo(0, 0);
+          };
+
+          const finishExam = () => {
+            clearInterval(timerRef.current);
+            let correctCount = 0;
+            if (activeExam && activeExam.questions) {
+              activeExam.questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.ans) correctCount++;
+              });
+            }
+            setScore(correctCount);
+            setView('result');
+            window.scrollTo(0, 0);
+          };
+
+          const formatTime = (s) => {
+            const m = Math.floor(s / 60);
+            const sec = s % 60;
+            return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+          };
+
+          // --- رندر صفحات سایت ---
+
+          const renderHome = () => (
+            <div className="p-4 md:p-8 space-y-12 animate-fade-in pb-24">
+              {/* هدر اصلی سایت */}
+              <div className="bg-[#0f172a] text-white rounded-[3rem] p-8 md:p-16 text-center relative overflow-hidden shadow-2xl border-2 border-slate-800">
+                <div className="relative z-10">
+                  <div className="inline-block p-5 rounded-full bg-indigo-500/10 backdrop-blur-md mb-8 border border-indigo-400/20 shadow-[0_0_60px_rgba(99,102,241,0.3)] animate-bounce-slow">
+                    <Crown size={72} className="text-yellow-400 drop-shadow-lg" />
+                  </div>
+                  <h1 className="text-4xl md:text-8xl font-black mb-6 tracking-tighter drop-shadow-2xl">
+                    ریاضی نهم <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">پرو مکس</span>
+                  </h1>
+                  <div className="text-slate-400 font-bold text-lg mb-10 bg-slate-800/50 inline-block px-6 py-2 rounded-full border border-slate-700">
+                    طراحی و تدریس: <span className="text-white text-xl">نیکان نورمحمدزاده</span> 💻
+                  </div>
+                  <p className="text-slate-300 mb-12 text-xl max-w-2xl mx-auto leading-10">
+                    رفیق! اینجا خبری از درس‌های خشک و کسل‌کننده نیست. با متد <strong>«بخوان، بخند، یاد بگیر»</strong> جوری ریاضی رو یادت میدم که خودتم باورت نشه. آماده ۲۰ گرفتنی؟
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-4">
+                    <button 
+                      onClick={() => document.getElementById('chapters').scrollIntoView({ behavior: 'smooth' })}
+                      className="bg-white text-indigo-900 px-10 py-4 rounded-2xl font-black text-xl shadow-xl hover:scale-105 transition-all flex items-center gap-3"
+                    >
+                      شروع درس‌ها <ArrowRight />
+                    </button>
+                    <button 
+                      onClick={() => setView('examList')}
+                      className="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black text-xl shadow-xl hover:bg-indigo-500 transition-all flex items-center gap-3 border-2 border-indigo-500/50"
+                    >
+                      <Zap fill="currentColor" /> آزمون‌های سرعتی
+                    </button>
+                  </div>
+                </div>
+                {/* افکت‌های پس‌زمینه */}
+                <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+                <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px]"></div>
+                <div className="absolute top-20 -left-20 w-72 h-72 bg-cyan-600/10 rounded-full blur-[100px]"></div>
+              </div>
+
+              {/* لیست فصل‌ها */}
+              <div id="chapters">
+                <h3 className="text-3xl font-black text-slate-800 mb-8 flex items-center gap-3 pr-4 border-r-8 border-indigo-600">
+                  فصل‌های کتاب (غول‌ها رو بکش!)
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {courseData.chapters.map(ch => (
+                    <div 
+                      key={ch.id}
+                      onClick={() => { setActiveChapter(ch); setView('lesson'); }}
+                      className="bg-white p-2 rounded-[2.5rem] cursor-pointer hover:-translate-y-2 transition-all duration-300 group shadow-lg hover:shadow-2xl border border-slate-100"
+                    >
+                      <div className={`bg-gradient-to-br ${ch.color} p-8 rounded-[2rem] h-full flex flex-col items-center text-center text-white relative overflow-hidden`}>
+                        <div className="bg-white/20 p-5 rounded-3xl mb-6 backdrop-blur-sm shadow-inner group-hover:scale-110 transition-transform duration-500">
+                          <ch.icon size={48} />
+                        </div>
+                        <h4 className="font-black text-2xl mb-2 leading-tight">{ch.title}</h4>
+                        <div className="mt-auto bg-black/20 px-5 py-2 rounded-full text-sm font-bold backdrop-blur-md flex items-center gap-2 border border-white/10">
+                          <BookOpen size={16} /> ورود به کلاس
+                        </div>
+                        <div className="absolute top-0 left-0 w-full h-full bg-black/0 group-hover:bg-black/10 transition-colors"></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+
+          const renderLesson = () => (
+            <div className="max-w-6xl mx-auto bg-slate-50 min-h-screen pb-20">
+              <div className={`bg-gradient-to-r ${activeChapter.color} p-8 md:p-12 rounded-b-[3rem] shadow-2xl text-white relative sticky top-0 z-30`}>
+                <button onClick={() => setView('home')} className="absolute top-6 left-6 bg-white/20 hover:bg-white/30 p-3 rounded-2xl transition backdrop-blur-md shadow-lg">
+                  <Home size={24} />
+                </button>
+                <div className="flex flex-col md:flex-row items-center gap-8 mt-4 justify-center">
+                  <div className="bg-white/20 p-5 rounded-3xl mb-4 md:mb-0 shadow-inner border border-white/10">
+                      <activeChapter.icon size={56} />
+                  </div>
+                  <div className="text-center md:text-right">
+                      <div className="text-sm font-bold opacity-80 mb-2 uppercase tracking-widest bg-black/20 px-3 py-1 rounded-lg inline-block">کلاس درس</div>
+                      <h1 className="text-3xl md:text-6xl font-black drop-shadow-lg">{activeChapter.title}</h1>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-6 md:p-12 max-w-5xl mx-auto">
+                {activeChapter.content}
+                
+                <div className="mt-24 text-center">
+                   <div className="inline-block bg-white p-10 rounded-[3rem] shadow-2xl border-4 border-indigo-50 relative overflow-hidden group">
+                     <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
+                     <h3 className="text-3xl font-black text-slate-800 mb-4">خب، درس تموم شد! 😎</h3>
+                     <p className="text-slate-500 mb-8 text-lg">حالا وقتشه نشون بدی چند مرده حلاجی.</p>
+                     <button onClick={() => setView('examList')} className="bg-slate-900 text-white px-12 py-5 rounded-2xl font-black text-xl shadow-xl hover:scale-105 transition-transform flex items-center gap-3 mx-auto group-hover:bg-slate-800">
+                       <Award className="text-yellow-400" /> بزن بریم امتحان!
+                     </button>
+                   </div>
+                </div>
+              </div>
+            </div>
+          );
+
+          const renderExamList = () => (
+            <div className="p-6 max-w-5xl mx-auto animate-fade-in pb-20">
+              <button onClick={() => setView('home')} className="mb-8 flex items-center gap-2 text-slate-500 font-bold hover:text-indigo-600 transition"><ChevronLeft /> برگشت به خانه</button>
+              
+              <div className="flex items-center justify-between mb-10">
+                <h2 className="text-3xl md:text-5xl font-black text-slate-800 flex items-center gap-3">
+                  <Zap className="text-yellow-500 fill-current" size={40} /> 
+                  لیست ۱۰۰ آزمون
+                </h2>
+                <div className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-xl font-bold text-sm hidden md:block">سطح: حرفه‌ای</div>
+              </div>
+
+              <div className="space-y-4">
+                {courseData.exams.map(ex => (
+                   <div key={ex.id} className="bg-white p-6 rounded-3xl shadow-sm border-2 border-gray-100 flex flex-col md:flex-row justify-between items-center hover:border-indigo-400 transition-all group hover:shadow-xl">
+                     <div className="flex items-center gap-6 w-full md:w-auto mb-4 md:mb-0">
+                       <div className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl ${ex.questions.length > 0 ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-400'}`}>
+                         {ex.id}
+                       </div>
+                       <div>
+                         <h4 className="font-black text-slate-800 text-xl mb-1 group-hover:text-indigo-700 transition-colors">{ex.title}</h4>
+                         <div className="flex gap-3 text-sm font-bold text-slate-400">
+                           <span className="flex items-center gap-1"><Clock size={14}/> {ex.time/60} دقیقه</span>
+                           <span className="flex items-center gap-1"><Star size={14}/> {ex.difficulty}</span>
+                         </div>
+                       </div>
+                     </div>
+                     {ex.questions.length > 0 ? (
+                       <button onClick={() => startExam(ex)} className="w-full md:w-auto bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-indigo-500 transition flex items-center justify-center gap-2">
+                         شروع <ArrowRight size={18} />
+                       </button>
+                     ) : (
+                       <button disabled className="w-full md:w-auto bg-slate-100 text-slate-400 px-8 py-3 rounded-xl font-bold cursor-not-allowed flex items-center justify-center gap-2 border border-slate-200">
+                         <Lock size={18} /> قفل
+                       </button>
+                     )}
+                   </div>
+                ))}
+              </div>
+            </div>
+          );
+
+          const renderExamRun = () => (
+            <div className="min-h-screen bg-slate-100 flex flex-col font-[vazir,tahoma,sans-serif]">
+              {/* تایمر چسبان */}
+              <div className="bg-slate-900 text-white p-4 sticky top-0 z-50 shadow-2xl flex justify-between items-center px-6 md:px-10 border-b border-slate-700">
+                <div className="flex items-center gap-3">
+                  <span className="relative flex h-4 w-4">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500"></span>
+                  </span>
+                  <span className="font-bold text-lg hidden md:inline">آزمون در حال برگزاری...</span>
+                </div>
+                <div className="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-xl border border-slate-700">
+                  <Clock className="text-slate-400" size={20} />
+                  <div className={`text-3xl font-mono font-black ${examTimer < 60 ? 'text-red-500 animate-pulse' : 'text-emerald-400'}`}>
+                    {formatTime(examTimer)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex-1 p-6 md:p-12 max-w-4xl mx-auto w-full">
+                <div className="mb-8">
+                  <h2 className="text-3xl md:text-4xl font-black text-slate-800 mb-2">{activeExam.title}</h2>
+                  <div className="flex items-center gap-2 text-slate-500 font-medium">
+                    <Shield size={18} /> سیستم ضد تقلب فعال است: خروج = نمره صفر!
+                  </div>
+                </div>
+                
+                <div className="space-y-6">
+                  {activeExam.questions.map((q, idx) => (
+                    <div key={q.id} className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border-2 border-slate-200 hover:border-indigo-400 transition-colors group">
+                      <div className="flex gap-4 mb-6">
+                        <span className="bg-indigo-50 text-indigo-600 w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-2xl font-black text-xl shadow-sm border border-indigo-100">{idx + 1}</span>
+                        <h4 className="font-bold text-xl text-slate-800 pt-2 leading-8">{q.text}</h4>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pr-16">
+                        {q.opts.map((opt, oIdx) => (
+                          <button
+                            key={oIdx}
+                            onClick={() => setUserAnswers({...userAnswers, [idx]: oIdx})}
+                            className={`text-right p-5 rounded-2xl border-2 font-bold text-lg transition-all relative overflow-hidden ${userAnswers[idx] === oIdx ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg scale-[1.02]' : 'bg-slate-50 border-slate-100 text-slate-600 hover:bg-white hover:border-indigo-200 hover:shadow-md'}`}
+                          >
+                            {opt}
+                            {userAnswers[idx] === oIdx && <div className="absolute inset-0 bg-white/10 animate-pulse"></div>}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                <button onClick={finishExam} className="w-full bg-emerald-500 text-white py-6 rounded-3xl font-black text-2xl shadow-2xl shadow-emerald-200 hover:bg-emerald-600 hover:scale-[1.01] transition-all mt-12 mb-20 flex items-center justify-center gap-3">
+                  <CheckCircle size={32} />
+                  تموم کردم! ثبت کن 📝
+                </button>
+              </div>
+            </div>
+          );
+
+          const renderResult = () => (
+            <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 font-[vazir,tahoma,sans-serif]">
+              <div className="bg-white p-10 md:p-16 rounded-[3rem] shadow-2xl text-center max-w-3xl w-full border border-slate-100 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-6 bg-gradient-to-r from-purple-500 via-pink-500 to-yellow-500"></div>
+                
+                <div className="mb-8 mt-4">
+                  {score === activeExam.questions.length ? (
+                    <div className="text-9xl mb-6 animate-bounce">🏆</div>
+                  ) : score > activeExam.questions.length / 2 ? (
+                    <div className="text-9xl mb-6">😎</div>
+                  ) : (
+                    <div className="text-9xl mb-6">🤕</div>
+                  )}
+                </div>
+
+                <h2 className="text-5xl font-black text-slate-800 mb-4">نتیجه آزمون شما</h2>
+                <p className="text-slate-400 font-bold text-xl mb-12">{activeExam.title}</p>
+
+                <div className="bg-slate-50 p-10 rounded-[2.5rem] mb-12 border border-slate-100">
+                  <div className="text-sm text-slate-500 font-bold uppercase tracking-[0.3em] mb-4">نمره نهایی</div>
+                  <div className="text-8xl font-black text-indigo-600 tracking-tighter">
+                    {score} <span className="text-4xl text-slate-300">/ {activeExam.questions.length}</span>
+                  </div>
+                </div>
+
+                <div className="text-slate-600 font-medium mb-12 text-xl leading-9">
+                  {score === activeExam.questions.length ? "ایول بابا! ترکوندی! تو دیگه استادی. برو فصل بعدی حالشو ببر." : 
+                   score > activeExam.questions.length / 2 ? "بد نبود، ولی هنوز جا داره بهتر بشی. یه دور دیگه درسنامه رو مرور کن." :
+                   "اوضاع خیته رفیق! حتماً باید درسنامه رو دوباره با دقت بخونی. ناامید نشو!"}
+                </div>
+
+                <div className="flex flex-col md:flex-row gap-5">
+                  <button onClick={() => setView('home')} className="flex-1 bg-slate-200 text-slate-700 py-5 rounded-2xl font-bold text-xl hover:bg-slate-300 transition">بازگشت به خانه</button>
+                  <button onClick={() => startExam(activeExam)} className="flex-1 bg-indigo-600 text-white py-5 rounded-2xl font-bold text-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">تلاش مجدد</button>
+                </div>
+              </div>
+            </div>
+          );
+
+          return (
+            <div className="font-[vazir,tahoma,sans-serif] dir-rtl text-slate-800" dir="rtl">
+              {view === 'home' && renderHome()}
+              {view === 'lesson' && renderLesson()}
+              {view === 'examList' && renderExamList()}
+              {view === 'examRun' && renderExamRun()}
+              {view === 'result' && renderResult()}
+              
+              {/* فوتر کردیت */}
+              {view === 'home' && (
+                <footer className="text-center py-10 text-slate-400 text-sm font-bold">
+                  طراحی و کدنویسی با ❤️ توسط <span className="text-indigo-500 text-lg mx-1">نیکان نورمحمدزاده</span> | نسخه ۲۰۲۴
+                </footer>
+              )}
+            </div>
+          );
+        }
+
+        // --- نقطه شروع برنامه (رندر) ---
+        const root = createRoot(document.getElementById('root'));
+        root.render(<NikanMathWebsiteFixed />);
+    </script>
+</body>
+</html>
